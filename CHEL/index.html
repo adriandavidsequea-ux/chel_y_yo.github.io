@@ -1,0 +1,1051 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nuestra Historia de Amor - Ohana</title>
+    <!-- Fuentes estilo Nintendo / Cuentos -->
+    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Fredoka+One&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --stitch-blue: #2a7fbc;
+            --ocean-dark: #1b4d79;
+            --lilo-red: #df3b3b;
+            --sand-yellow: #fdedc1;
+            --hibiscus-pink: #ff6b8b;
+            --pixel-font: 'Press Start 2P', cursive;
+            --normal-font: 'Fredoka One', cursive;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: var(--ocean-dark);
+            color: white;
+            font-family: var(--normal-font);
+            overflow-x: hidden;
+            text-align: center;
+        }
+
+        /* Pantallas de juego */
+        .screen {
+            display: none;
+            min-height: 100vh;
+            padding: 20px;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            background: linear-gradient(180deg, var(--stitch-blue) 0%, var(--ocean-dark) 100%);
+        }
+
+        .screen.active {
+            display: flex;
+        }
+
+        /* Cajas estilo Retro */
+        .pixel-box {
+            background: rgba(0, 0, 0, 0.6);
+            border: 4px solid var(--sand-yellow);
+            padding: 20px;
+            border-radius: 10px;
+            max-width: 500px;
+            width: 100%;
+            margin: 15px auto;
+            box-shadow: 0px 0px 15px var(--hibiscus-pink);
+        }
+
+        .pixel-btn {
+            font-family: var(--pixel-font);
+            font-size: 11px;
+            background-color: var(--lilo-red);
+            color: white;
+            padding: 15px 25px;
+            border: 3px solid var(--sand-yellow);
+            border-radius: 5px;
+            cursor: pointer;
+            text-transform: uppercase;
+            transition: transform 0.2s, background-color 0.2s;
+            margin-top: 15px;
+        }
+
+        .pixel-btn:hover {
+            transform: scale(1.05);
+            background-color: var(--hibiscus-pink);
+        }
+
+        h1, h2, .pixel-text {
+            font-family: var(--pixel-font);
+            line-height: 1.6;
+        }
+
+        h1 { font-size: 16px; color: var(--sand-yellow); }
+        h2 { font-size: 14px; margin-bottom: 15px; color: var(--hibiscus-pink); }
+
+        /* PANTALLA 1: CARGA */
+        #screen-loading { background: #0b1d33; }
+        .progress-bar-container {
+            width: 80%;
+            background: #333;
+            border: 3px solid #fff;
+            height: 30px;
+            margin-top: 20px;
+            position: relative;
+        }
+        .progress-bar {
+            width: 0%;
+            height: 100%;
+            background: var(--lilo-red);
+            transition: width 0.1s linear;
+        }
+        #progress-text {
+            font-family: var(--pixel-font);
+            font-size: 10px;
+            margin-top: 10px;
+        }
+
+        /* PANTALLA 2: INICIO */
+        .couple-photo-frame {
+            width: 200px;
+            height: 200px;
+            border: 5px solid white;
+            border-radius: 50%;
+            overflow: hidden;
+            margin: 20px auto;
+            box-shadow: 0 8px 16px rgba(0,0,0,0.3);
+            background: #444;
+        }
+        .couple-photo-frame img {
+            width: 100%; height: 100%; object-fit: cover;
+        }
+
+        /* MENU DE NAVEGACIÓN */
+        .game-menu {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+            margin-top: 15px;
+        }
+        .menu-item {
+            background: var(--stitch-blue);
+            border: 2px solid white;
+            padding: 12px;
+            font-size: 11px;
+            font-family: var(--pixel-font);
+            cursor: pointer;
+            border-radius: 5px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .menu-item:hover { background: var(--hibiscus-pink); }
+
+        /* MAPA */
+        .map-route {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 12px;
+        }
+        .map-node {
+            font-size: 28px;
+            cursor: pointer;
+            transition: transform 0.2s;
+            background: rgba(255,255,255,0.2);
+            padding: 10px;
+            border-radius: 50%;
+            width: 55px; height: 55px;
+            display: flex; justify-content: center; align-items: center;
+        }
+        .map-node:hover { transform: scale(1.2); background: var(--sand-yellow); }
+        .arrow { font-size: 18px; color: var(--sand-yellow); animation: bounce 1s infinite; }
+
+        /* POPUP / MODAL MODIFICADO CORREGIDO */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.85);
+            justify-content: center; align-items: center;
+            z-index: 10;
+            padding: 20px;
+        }
+        .modal-content {
+            background: var(--ocean-dark);
+            border: 4px solid var(--sand-yellow);
+            padding: 20px; width: 100%; max-width: 400px;
+            border-radius: 10px; position: relative;
+        }
+        .close-modal {
+            position: absolute; top: 10px; right: 15px;
+            font-family: var(--pixel-font); cursor: pointer; color: var(--lilo-red);
+            font-size: 18px;
+        }
+
+        /* GALERIA DE FOTOS */
+        .photo-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+            margin-top: 15px;
+        }
+        .grid-photo {
+            width: 100%; height: 120px;
+            background: #fff; border: 3px solid var(--sand-yellow);
+            border-radius: 8px; object-fit: cover; cursor: pointer;
+            transition: transform 0.2s;
+        }
+        .grid-photo:hover { transform: scale(1.03); }
+
+        /* CONTADOR */
+        .counter-box span {
+            display: block;
+            font-size: 18px;
+            font-family: var(--pixel-font);
+            margin: 12px 0;
+            color: var(--sand-yellow);
+        }
+
+        /* LINEA DE TIEMPO */
+        .timeline {
+            text-align: left;
+            max-width: 380px;
+            margin: 0 auto;
+        }
+        .timeline-item {
+            margin: 18px 0;
+            padding-left: 15px;
+            border-left: 3px dashed var(--sand-yellow);
+            font-size: 14px;
+        }
+
+        /* MINIJUEGO */
+        .heart-minigame {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 12px;
+            font-size: 28px;
+            margin: 20px 0;
+        }
+        .clickable-heart { cursor: pointer; transition: transform 0.1s; display: inline-block; }
+        .clickable-heart:hover { transform: scale(1.3); }
+
+        /* PLAYLIST */
+        .playlist-item {
+            background: rgba(255,255,255,0.1);
+            margin: 8px 0; padding: 12px;
+            border-radius: 5px; text-align: left;
+            cursor: pointer; display: flex; justify-content: space-between;
+            font-size: 14px;
+        }
+        .playlist-item:hover { background: rgba(255,255,255,0.25); }
+
+        /* MISIONES */
+        .mission-list { text-align: left; list-style: none; }
+        .mission-list li { margin: 14px 0; font-size: 16px; display: flex; align-items: center; }
+        .mission-list input { margin-right: 12px; transform: scale(1.3); cursor: pointer; }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(5px); }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- REPRODUCTOR DE MÚSICA -->
+    <audio id="bg-music" loop src="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3"></audio>
+
+    <!-- 1. PANTALLA DE CARGA -->
+    <div id="screen-loading" class="screen active">
+        <div class="pixel-box">
+            <div style="font-size: 40px; margin-bottom: 15px;">❤️</div>
+            <h1 class="pixel-text">Cargando Nuestra Historia...</h1>
+            <div class="progress-bar-container">
+                <div class="progress-bar" id="progress-bar"></div>
+            </div>
+            <div id="progress-text">0%</div>
+        </div>
+    </div>
+
+    <!-- 2. PANTALLA DE BIENVENIDA -->
+    <div id="screen-home" class="screen">
+        <div class="pixel-box">
+            <h1 style="font-size: 14px; letter-spacing: 2px;">Te amo mi linda ❤️</h1>
+            
+            <div class="couple-photo-frame">
+                <!-- Foto Principal de Portada -->
+                <img src="imagenes/STICH.jpg" alt="[ FOTO DE LA PAREJA ]" onerror="this.src='https://via.placeholder.com/200'">
+            </div>
+
+            <h2>NUESTRA HISTORIA DE AMOR</h2>
+            <p style="font-style: italic; margin-bottom: 15px; font-size: 15px;">"La mejor aventura de mi vida eres tú"</p>
+            
+            <button class="pixel-btn" onclick="goToScreen('screen-menu')">[ INICIAR AVENTURA ]</button>
+        </div>
+    </div>
+
+    <!-- 3. MENÚ DE NAVEGACIÓN INTERACTIVO -->
+    <div id="screen-menu" class="screen">
+        <div class="pixel-box">
+            <h2>🎮 CONTROL DE NIVELES</h2>
+            <div class="game-menu">
+                <div class="menu-item" onclick="goToScreen('screen-home')">❤️ Inicio</div>
+                <div class="menu-item" onclick="goToScreen('screen-recuerdos')">📸 Fotos</div>
+                <div class="menu-item" onclick="goToScreen('screen-mapa')">🗺️ Historia</div>
+                <div class="menu-item" onclick="goToScreen('screen-misiones')">🎁 Extras</div>
+                <div class="menu-item" onclick="goToScreen('screen-playlist')">🎵 Música</div>
+                <div class="menu-item" onclick="goToScreen('screen-contador')">🏆 Logros</div>
+                <div class="menu-item" onclick="goToScreen('screen-timeline')">💌 Cartas</div>
+                <div class="menu-item" onclick="goToScreen('screen-juego')">👾 Minijuego</div>
+            </div>
+            <button class="pixel-btn" style="background-color: #555;" onclick="goToScreen('screen-final')">Siguiente Nivel ➡️</button>
+        </div>
+    </div>
+
+    <!-- 4. MAPA DEL AMOR -->
+    <div id="screen-mapa" class="screen">
+        <div class="pixel-box">
+            <h2>MAPA DEL AMOR</h2>
+            <p style="font-size: 11px; margin-bottom: 20px; color: var(--sand-yellow);">Presiona cada nodo para ver su historia</p>
+            <div class="map-route">
+                <!-- LINEA ACTUALIZADA CON TU IMAGEN REAL -->
+                <div class="map-node" onclick="openModal('¿Como nos conocimos?', 'imagenes/imagen.jpg', 'Nos conocimos en el colegio la floresta, donde pasamos mucho tiempo juntos, buenas y malas experiencias en ese momento, pero aprendimos para no hacerlas en un futuro')">🏫</div>
+                
+                <div class="arrow">▼</div>
+                <div class="map-node" onclick="openModal('Nuestra Primera Cita', 'imagenes/mapa2.jpg', 'Nuestra primera salida fue a cine, sin que los dos queramos, fue totalmente imporvisado ya que salimos en grupo, volvimos a hablar despues de mucho tiempo, sabiendo que por mas que sea al principio algo incomodo, con el tiempo nos fuimos soltando, y estableciendo conversaciones')">🌹</div>
+                <div class="arrow">▼</div>
+                <div class="map-node" onclick="openModal('El Click Perfecto', 'imagenes/mapa3.jpg', 'Empezamos a salir solos los dos, pasar mucho tiempo juntos, pero un 7 de velitas, entramos a mi casa con una escalera porque no tenia llaves, me ayudaste sosteniendola, luego entramos y nos pusimos a hablar, ese dia nos dimos nuestro segundo primer beso')">💕</div>
+                <div class="arrow">▼</div>
+                <div class="map-node" onclick="openModal('Nuestras Aventuras', 'imagenes/mapa4.jpg', 'Hemos tenido un par de viajes, con tu familia, con mi familia, con amigos y solos los dos, lo mas importante es seguir teniendo ese hambre de conocer el mundo juntos')">✈️</div>
+                <div class="arrow">▼</div>
+                <div class="map-node" onclick="openModal('Tu Rey y Mi Reina', 'imagenes/mapa5.jpg', 'Podemos seguir construyendo nuestro futuro juntos, los dos priorizandonos, para cumplir nuestras metas, sueñis y deseos, que una vez planeamos, contamos o simplemente hablamos')">👑</div>
+            </div>
+            <button class="pixel-btn" onclick="goToScreen('screen-menu')">Volver al Menú</button>
+        </div>
+    </div>
+
+    <!-- POPUP / MODAL ESTRUCTURA REPARADA (SIN ONERROR BLOQUEANTE) -->
+    <div id="map-modal" class="modal">
+        <div class="modal-content">
+            <span class="close-modal" onclick="closeModal()">✕</span>
+            <h2 id="modal-title" style="margin-top:15px; color: var(--sand-yellow);">Título</h2>
+            <div style="background: rgba(0,0,0,0.3); border-radius: 8px; overflow: hidden; max-height: 250px; display: flex; align-items: center; justify-content: center;">
+                <img id="modal-img" src="" style="width: 100%; height: auto; max-height: 250px; object-fit: cover;" alt="Recuerdo">
+            </div>
+            <p id="modal-desc" style="font-size:14px; margin-top: 15px; line-height: 1.4;"></p>
+        </div>
+    </div>
+
+    <!-- 5. NUESTROS RECUERDOS (GALERÍA DE FOTOS) -->
+    <div id="screen-recuerdos" class="screen">
+        <div class="pixel-box">
+            <h2>NUESTROS RECUERDOS</h2>
+            <div class="photo-grid">
+                <img class="grid-photo" src="imagenes/chel.JPG" alt="chel" onclick="openModal('Recuerdo: Inicio de la relacion', this.src, 'Esta es una foto de nuestro primer mes juntos, donde todo era bonito, donde nos estabamos conociendo y a donde quiero volver')" onerror="this.src='https://via.placeholder.com/150'">
+                <img class="grid-photo" src="imagenes/fav.JPG" alt="fav" onclick="openModal('Recuerdo: Primera salida juntos', this.src, 'Esta vez fue cuando nos reencontramos en una salida al cine, gracias a jhonier quien nos volvio a unir')" onerror="this.src='https://via.placeholder.com/150'">
+                <img class="grid-photo" src="imagenes/inicio.jpeg" alt="inicio" onclick="openModal('Recuerdo: Antes', this.src, 'Esta fue nuestra primera foto juntos, hace muchos años, tal vez no fue nuestra mejor epoca pero es un recuerdo inolbidable')" onerror="this.src='https://via.placeholder.com/150'">
+                <img class="grid-photo" src="imagenes/nepente.jpeg" alt="nepente" onclick="openModal('Recuerdo: Nepente', this.src, 'Aunque nunca publicamos esta foto, es de la vez que fuimos a nepente en madrid, tomamos cafesito y pontamos una figura en arcilla')" onerror="this.src='https://via.placeholder.com/150'">
+                <img class="grid-photo" src="imagenes/parque.jpeg" alt="parque" onclick="openModal('Recuerdo: Parque', this.src, 'Aun recuerdo este dia, estubimos en las gradas del conjunto, haciendo tic toks, hablando y pasandola super bien juntos')" onerror="this.src='https://via.placeholder.com/150'">
+                <img class="grid-photo" src="imagenes/paseo.jpeg" alt="paseo" onclick="openModal('Recuerdo: Paseo', this.src, 'Es uno de nuestros recuerdos mas recientes, el viaje de mi cumpleaños, donde la pasamos super bien, hicimos muchas cosas y creamos nuevos recuerdos, en general pasamos mucho tiempo juntos')" onerror="this.src='https://via.placeholder.com/150'">
+            </div>
+            <button class="pixel-btn" onclick="goToScreen('screen-menu')">Volver al Menú</button>
+        </div>
+    </div>
+
+    <!-- 6. CONTADOR DE TIEMPO (LOGROS) -->
+    <div id="screen-contador" class="screen">
+        <div class="pixel-box counter-box">
+            <h2>❤️ JUNTOS DESDE ❤️</h2>
+            <div id="countdown-clock">
+                <span id="c-days">00 DÍAS</span>
+                <span id="c-hours">00 HORAS</span>
+                <span id="c-mins">00 MINUTOS</span>
+                <span id="c-secs">00 SEGUNDOS</span>
+            </div>
+            <button class="pixel-btn" onclick="goToScreen('screen-menu')">Volver al Menú</button>
+        </div>
+    </div>
+
+    <!-- 7. LÍNEA DE TIEMPO (CARTAS DE AMOR) -->
+    <div id="screen-timeline" class="screen">
+        <div class="pixel-box">
+            <h2>NUESTRA LÍNEA DE TIEMPO</h2>
+            <div class="timeline">
+                <div class="timeline-item"><strong>2024 (Dic)</strong> ── ❤️ El inicio de lo más hermoso. Nos convertimos en novios el 22/12/2024.</div>
+                <div class="timeline-item"><strong>2025</strong> ── 🌹 Un año entero lleno de primeras veces, citas y viajes juntos.</div>
+                <div class="timeline-item"><strong>2026</strong> ── 💕 Nuestro presente, amándonos más que el primer día.</div>
+            </div>
+            <button class="pixel-btn" onclick="goToScreen('screen-menu')">Volver al Menú</button>
+        </div>
+    </div>
+
+    <!-- 8. MINIJUEGO DE CORAZONES -->
+    <div id="screen-juego" class="screen">
+        <div class="pixel-box">
+            <h2>BUSCA EL CORAZÓN ESPECIAL</h2>
+            <p style="font-size: 11px; margin-bottom: 15px; color: var(--sand-yellow);">Uno de estos corazones esconde un mensaje galáctico...</p>
+            <div class="heart-minigame">
+                <span class="clickable-heart" onclick="alert('¡Intentalo de nuevo! Este es un corazón común.')">❤️</span>
+                <span class="clickable-heart" onclick="alert('¡Cerca! Pero no es el mágico.')">💙</span>
+                <span class="clickable-heart" onclick="alert('¡Ups! Sigue buscando, experimento.')">💚</span>
+                <span class="clickable-heart" onclick="alert('Casi, pero no.')">💛</span>
+                <span class="clickable-heart" onclick="triggerWinHeart()">💜</span> <!-- El correcto -->
+                <span class="clickable-heart" onclick="alert('Te amo, pero este no es.')">🩵</span>
+                <span class="clickable-heart" onclick="alert('¡Frío, frío!')">❤️</span>
+            </div>
+            <button class="pixel-btn" onclick="goToScreen('screen-menu')">Volver al Menú</button>
+        </div>
+    </div>
+
+    <!-- 9. NUESTRA PLAYLIST -->
+    <div id="screen-playlist" class="screen">
+        <div class="pixel-box">
+            <h2>🎵 NUESTRA PLAYLIST</h2>
+            <p style="font-size: 11px; margin-bottom: 15px; color: var(--sand-yellow);">Canciones que definen nuestra banda sonora:</p>
+            <div class="playlist-item" onclick="alert('Sonando Perfect en mi mente...')"><span>▶ Perfect</span> <span>Ed Sheeran</span></div>
+            <div class="playlist-item" onclick="alert('Guardando momentos en una fotografía...')"><span>▶ Photograph</span> <span>Ed Sheeran</span></div>
+            <div class="playlist-item" onclick="alert('¡A bailar se ha dicho!')"><span>▶ Nuestra canción</span> <span>Monsieur Periné</span></div>
+            <button class="pixel-btn" onclick="goToScreen('screen-menu')">Volver al Menú</button>
+        </div>
+    </div>
+
+    <!-- 10. NUESTRAS MISIONES -->
+    <div id="screen-misiones" class="screen">
+        <div class="pixel-box">
+            <h2>NUESTROS PRÓXIMOS NIVELES</h2>
+            <ul class="mission-list">
+                <li><input type="checkbox" checked disabled> Iniciar este hermoso noviazgo</li>
+                <li><input type="checkbox"> Viajar juntos ✈️</li>
+                <li><input type="checkbox"> Nuestra casa propia 🏠</li>
+                <li><input type="checkbox"> Tener nuestros 11 hijos 👩👧👦</li>
+                <li><input type="checkbox"> Casarnos 💍</li>
+            </ul>
+            <button class="pixel-btn" onclick="goToScreen('screen-menu')">Volver al Menú</button>
+        </div>
+    </div>
+
+    <!-- 11. PANTALLA FINAL -->
+    <div id="screen-final" class="screen">
+        <div class="pixel-box">
+            <h2 style="color: var(--sand-yellow);">❤️ GAME COMPLETED ❤️</h2>
+            <p style="margin: 25px 0; font-size: 16px; line-height: 1.4;">Gracias por ser mi compañera de vida y mi Ohana perfecta.</p>
+            <blockquote style="color: var(--hibiscus-pink); font-size: 14px; margin-bottom: 20px; font-style: italic;">
+                "Ohana significa familia, y familia significa que estaré contigo para siempre."
+            </blockquote>
+            <h2 style="font-size: 11px; color: var(--sand-yellow);">Eres mi aventura favorita para siempre ❤️</h2>
+            <button class="pixel-btn" onclick="goToScreen('screen-home')">[ VOLVER A INICIAR ]</button>
+        </div>
+    </div>
+
+
+    <!-- LÓGICA Y CONTROLES JAVASCRIPT -->
+    <script>
+        // CONFIGURACIÓN DE TU FECHA EXACTA (22 de Diciembre de 2024)
+        const fechaAniversario = new Date(2024, 11, 22, 0, 0, 0); 
+
+        // Barra de carga automatizada al iniciar
+        window.addEventListener('DOMContentLoaded', () => {
+            let progress = 0;
+            const bar = document.getElementById('progress-bar');
+            const text = document.getElementById('progress-text');
+            
+            const interval = setInterval(() => {
+                progress += Math.floor(Math.random() * 8) + 2;
+                if (progress >= 100) {
+                    progress = 100;
+                    clearInterval(interval);
+                    setTimeout(() => {
+                        goToScreen('screen-home');
+                        // Intenta arrancar la música
+                        document.getElementById('bg-music').play().catch(() => {
+                            console.log("Audio esperando interacción.");
+                        });
+                    }, 600);
+                }
+                bar.style.width = progress + '%';
+                text.innerText = progress + '%';
+            }, 80);
+
+            setInterval(actualizarContador, 1000);
+        });
+
+        // Transición de pantallas
+        function goToScreen(screenId) {
+            const screens = document.querySelectorAll('.screen');
+            screens.forEach(s => s.classList.remove('active'));
+            
+            const target = document.getElementById(screenId);
+            if(target) target.classList.add('active');
+
+            const music = document.getElementById('bg-music');
+            if (music && music.paused) {
+                music.play().catch(()=>{});
+            }
+        }
+
+        // Sistema para abrir ventanas emergentes (Modales)
+        function openModal(title, imgSrc, description) {
+            document.getElementById('modal-title').innerText = title;
+            document.getElementById('modal-img').src = imgSrc;
+            document.getElementById('modal-desc').innerText = description;
+            document.getElementById('map-modal').style.display = 'flex';
+        }
+
+        function closeModal() {
+            document.getElementById('map-modal').style.display = 'none';
+        }
+
+        // Algoritmo matemático para el tiempo exacto juntos
+        function actualizarContador() {
+            const ahora = new Date();
+            const diferencia = ahora - fechaAniversario;
+
+            if (diferencia < 0) return;
+
+            const dias = Math.floor(diferencia / (1000 * 60 * 60 * 24));
+            const horas = Math.floor((diferencia / (1000 * 60 * 60)) % 24);
+            const mins = Math.floor((diferencia / (1000 * 60)) % 60);
+            const secs = Math.floor((diferencia / 1000) % 60);
+
+            document.getElementById('c-days').innerText = dias + " DÍAS";
+            document.getElementById('c-hours').innerText = horas + " HORAS";
+            document.getElementById('c-mins').innerText = mins + " MINUTOS";
+            document.getElementById('c-secs').innerText = secs + " SEGUNDOS";
+        }
+
+        // Alerta al ganar el minijuego
+        function triggerWinHeart() {
+            alert('¡ENCONTRASTE EL CORAZÓN MAGNÉTICO DE STITCH! 💜\n\nMensaje Desbloqueado: "Te amo con todo mi corazoncito mi amor, espero pasar muchos años a tu lado, se que no estamos pasando los mejores momentos de nuestra relacion, pero tambien se que con amor podemos solucionar todo lo que se nos ponga de frente, te amo infinitamente y espero tener una bonita relacion contigo, tenernos de prioridad, volver las cosas simples en las cosas mas bonita de todos, eres el amor de mi vida, te amo infinitamente cheli de mi vidaaaaa"');
+        }
+    </script>
+</body>
+</html><!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nuestra Historia de Amor - Ohana</title>
+    <!-- Fuentes estilo Nintendo / Cuentos -->
+    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Fredoka+One&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --stitch-blue: #2a7fbc;
+            --ocean-dark: #1b4d79;
+            --lilo-red: #df3b3b;
+            --sand-yellow: #fdedc1;
+            --hibiscus-pink: #ff6b8b;
+            --pixel-font: 'Press Start 2P', cursive;
+            --normal-font: 'Fredoka One', cursive;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: var(--ocean-dark);
+            color: white;
+            font-family: var(--normal-font);
+            overflow-x: hidden;
+            text-align: center;
+        }
+
+        /* Pantallas de juego */
+        .screen {
+            display: none;
+            min-height: 100vh;
+            padding: 20px;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            background: linear-gradient(180deg, var(--stitch-blue) 0%, var(--ocean-dark) 100%);
+        }
+
+        .screen.active {
+            display: flex;
+        }
+
+        /* Cajas estilo Retro */
+        .pixel-box {
+            background: rgba(0, 0, 0, 0.6);
+            border: 4px solid var(--sand-yellow);
+            padding: 20px;
+            border-radius: 10px;
+            max-width: 500px;
+            width: 100%;
+            margin: 15px auto;
+            box-shadow: 0px 0px 15px var(--hibiscus-pink);
+        }
+
+        .pixel-btn {
+            font-family: var(--pixel-font);
+            font-size: 11px;
+            background-color: var(--lilo-red);
+            color: white;
+            padding: 15px 25px;
+            border: 3px solid var(--sand-yellow);
+            border-radius: 5px;
+            cursor: pointer;
+            text-transform: uppercase;
+            transition: transform 0.2s, background-color 0.2s;
+            margin-top: 15px;
+        }
+
+        .pixel-btn:hover {
+            transform: scale(1.05);
+            background-color: var(--hibiscus-pink);
+        }
+
+        h1, h2, .pixel-text {
+            font-family: var(--pixel-font);
+            line-height: 1.6;
+        }
+
+        h1 { font-size: 16px; color: var(--sand-yellow); }
+        h2 { font-size: 14px; margin-bottom: 15px; color: var(--hibiscus-pink); }
+
+        /* PANTALLA 1: CARGA */
+        #screen-loading { background: #0b1d33; }
+        .progress-bar-container {
+            width: 80%;
+            background: #333;
+            border: 3px solid #fff;
+            height: 30px;
+            margin-top: 20px;
+            position: relative;
+        }
+        .progress-bar {
+            width: 0%;
+            height: 100%;
+            background: var(--lilo-red);
+            transition: width 0.1s linear;
+        }
+        #progress-text {
+            font-family: var(--pixel-font);
+            font-size: 10px;
+            margin-top: 10px;
+        }
+
+        /* PANTALLA 2: INICIO */
+        .couple-photo-frame {
+            width: 200px;
+            height: 200px;
+            border: 5px solid white;
+            border-radius: 50%;
+            overflow: hidden;
+            margin: 20px auto;
+            box-shadow: 0 8px 16px rgba(0,0,0,0.3);
+            background: #444;
+        }
+        .couple-photo-frame img {
+            width: 100%; height: 100%; object-fit: cover;
+        }
+
+        /* MENU DE NAVEGACIÓN */
+        .game-menu {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+            margin-top: 15px;
+        }
+        .menu-item {
+            background: var(--stitch-blue);
+            border: 2px solid white;
+            padding: 12px;
+            font-size: 11px;
+            font-family: var(--pixel-font);
+            cursor: pointer;
+            border-radius: 5px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .menu-item:hover { background: var(--hibiscus-pink); }
+
+        /* MAPA */
+        .map-route {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 12px;
+        }
+        .map-node {
+            font-size: 28px;
+            cursor: pointer;
+            transition: transform 0.2s;
+            background: rgba(255,255,255,0.2);
+            padding: 10px;
+            border-radius: 50%;
+            width: 55px; height: 55px;
+            display: flex; justify-content: center; align-items: center;
+        }
+        .map-node:hover { transform: scale(1.2); background: var(--sand-yellow); }
+        .arrow { font-size: 18px; color: var(--sand-yellow); animation: bounce 1s infinite; }
+
+        /* POPUP / MODAL MODIFICADO CORREGIDO */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.85);
+            justify-content: center; align-items: center;
+            z-index: 10;
+            padding: 20px;
+        }
+        .modal-content {
+            background: var(--ocean-dark);
+            border: 4px solid var(--sand-yellow);
+            padding: 20px; width: 100%; max-width: 400px;
+            border-radius: 10px; position: relative;
+        }
+        .close-modal {
+            position: absolute; top: 10px; right: 15px;
+            font-family: var(--pixel-font); cursor: pointer; color: var(--lilo-red);
+            font-size: 18px;
+        }
+
+        /* GALERIA DE FOTOS */
+        .photo-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+            margin-top: 15px;
+        }
+        .grid-photo {
+            width: 100%; height: 120px;
+            background: #fff; border: 3px solid var(--sand-yellow);
+            border-radius: 8px; object-fit: cover; cursor: pointer;
+            transition: transform 0.2s;
+        }
+        .grid-photo:hover { transform: scale(1.03); }
+
+        /* CONTADOR */
+        .counter-box span {
+            display: block;
+            font-size: 18px;
+            font-family: var(--pixel-font);
+            margin: 12px 0;
+            color: var(--sand-yellow);
+        }
+
+        /* LINEA DE TIEMPO */
+        .timeline {
+            text-align: left;
+            max-width: 380px;
+            margin: 0 auto;
+        }
+        .timeline-item {
+            margin: 18px 0;
+            padding-left: 15px;
+            border-left: 3px dashed var(--sand-yellow);
+            font-size: 14px;
+        }
+
+        /* MINIJUEGO */
+        .heart-minigame {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 12px;
+            font-size: 28px;
+            margin: 20px 0;
+        }
+        .clickable-heart { cursor: pointer; transition: transform 0.1s; display: inline-block; }
+        .clickable-heart:hover { transform: scale(1.3); }
+
+        /* PLAYLIST */
+        .playlist-item {
+            background: rgba(255,255,255,0.1);
+            margin: 8px 0; padding: 12px;
+            border-radius: 5px; text-align: left;
+            cursor: pointer; display: flex; justify-content: space-between;
+            font-size: 14px;
+        }
+        .playlist-item:hover { background: rgba(255,255,255,0.25); }
+
+        /* MISIONES */
+        .mission-list { text-align: left; list-style: none; }
+        .mission-list li { margin: 14px 0; font-size: 16px; display: flex; align-items: center; }
+        .mission-list input { margin-right: 12px; transform: scale(1.3); cursor: pointer; }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(5px); }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- REPRODUCTOR DE MÚSICA -->
+    <audio id="bg-music" loop src="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3"></audio>
+
+    <!-- 1. PANTALLA DE CARGA -->
+    <div id="screen-loading" class="screen active">
+        <div class="pixel-box">
+            <div style="font-size: 40px; margin-bottom: 15px;">❤️</div>
+            <h1 class="pixel-text">Cargando Nuestra Historia...</h1>
+            <div class="progress-bar-container">
+                <div class="progress-bar" id="progress-bar"></div>
+            </div>
+            <div id="progress-text">0%</div>
+        </div>
+    </div>
+
+    <!-- 2. PANTALLA DE BIENVENIDA -->
+    <div id="screen-home" class="screen">
+        <div class="pixel-box">
+            <h1 style="font-size: 14px; letter-spacing: 2px;">LOGO ❤️</h1>
+            
+            <div class="couple-photo-frame">
+                <!-- Foto Principal de Portada -->
+                <img src="imagenes/foto-portada.jpg" alt="[ FOTO DE LA PAREJA ]" onerror="this.src='https://via.placeholder.com/200'">
+            </div>
+
+            <h2>NUESTRA HISTORIA DE AMOR</h2>
+            <p style="font-style: italic; margin-bottom: 15px; font-size: 15px;">"La mejor aventura de mi vida eres tú"</p>
+            
+            <button class="pixel-btn" onclick="goToScreen('screen-menu')">[ INICIAR AVENTURA ]</button>
+        </div>
+    </div>
+
+    <!-- 3. MENÚ DE NAVEGACIÓN INTERACTIVO -->
+    <div id="screen-menu" class="screen">
+        <div class="pixel-box">
+            <h2>🎮 CONTROL DE NIVELES</h2>
+            <div class="game-menu">
+                <div class="menu-item" onclick="goToScreen('screen-home')">❤️ Inicio</div>
+                <div class="menu-item" onclick="goToScreen('screen-recuerdos')">📸 Fotos</div>
+                <div class="menu-item" onclick="goToScreen('screen-mapa')">🗺️ Historia</div>
+                <div class="menu-item" onclick="goToScreen('screen-misiones')">🎁 Extras</div>
+                <div class="menu-item" onclick="goToScreen('screen-playlist')">🎵 Música</div>
+                <div class="menu-item" onclick="goToScreen('screen-contador')">🏆 Logros</div>
+                <div class="menu-item" onclick="goToScreen('screen-timeline')">💌 Cartas</div>
+                <div class="menu-item" onclick="goToScreen('screen-juego')">👾 Minijuego</div>
+            </div>
+            <button class="pixel-btn" style="background-color: #555;" onclick="goToScreen('screen-final')">Siguiente Nivel ➡️</button>
+        </div>
+    </div>
+
+    <!-- 4. MAPA DEL AMOR -->
+    <div id="screen-mapa" class="screen">
+        <div class="pixel-box">
+            <h2>MAPA DEL AMOR</h2>
+            <p style="font-size: 11px; margin-bottom: 20px; color: var(--sand-yellow);">Presiona cada nodo para ver su historia</p>
+            <div class="map-route">
+                <!-- LINEA ACTUALIZADA CON TU IMAGEN REAL -->
+                <div class="map-node" onclick="openModal('¿Como nos conocimos?', 'imagenes/inicio', 'Nos conocimos en el colegio la floresta, donde pasamos mucho tiempo juntos, buenas y malas experiencias en ese momento, pero aprendimos para no hacerlas en un futuro')">🏫</div>
+                
+                <div class="arrow">▼</div>
+                <div class="map-node" onclick="openModal('Nuestra Primera Cita', 'imagenes/fav.PNG', 'Ese día especial lleno de nervios, risas y un bonito detalle que lo cambió todo.')">🌹</div>
+                <div class="arrow">▼</div>
+                <div class="map-node" onclick="openModal('El Click Perfecto', 'imagenes/mapa3.jpg', 'Cuando supimos que éramos el uno para el otro. Stitch encontró a su Lilo.')">💕</div>
+                <div class="arrow">▼</div>
+                <div class="map-node" onclick="openModal('Nuestras Aventuras', 'imagenes/mapa4.jpg', 'Viajar, explorar o simplemente caminar de tu mano hace que cualquier lugar sea perfecto.')">✈️</div>
+                <div class="arrow">▼</div>
+                <div class="map-node" onclick="openModal('Tu Rey y Mi Reina', 'imagenes/mapa5.jpg', 'Construyendo juntos nuestro propio cuento de hadas día tras día.')">👑</div>
+            </div>
+            <button class="pixel-btn" onclick="goToScreen('screen-menu')">Volver al Menú</button>
+        </div>
+    </div>
+
+    <!-- POPUP / MODAL ESTRUCTURA REPARADA (SIN ONERROR BLOQUEANTE) -->
+    <div id="map-modal" class="modal">
+        <div class="modal-content">
+            <span class="close-modal" onclick="closeModal()">✕</span>
+            <h2 id="modal-title" style="margin-top:15px; color: var(--sand-yellow);">Título</h2>
+            <div style="background: rgba(0,0,0,0.3); border-radius: 8px; overflow: hidden; max-height: 250px; display: flex; align-items: center; justify-content: center;">
+                <img id="modal-img" src="" style="width: 100%; height: auto; max-height: 250px; object-fit: cover;" alt="Recuerdo">
+            </div>
+            <p id="modal-desc" style="font-size:14px; margin-top: 15px; line-height: 1.4;"></p>
+        </div>
+    </div>
+
+    <!-- 5. NUESTROS RECUERDOS (GALERÍA DE FOTOS) -->
+    <div id="screen-recuerdos" class="screen">
+        <div class="pixel-box">
+            <h2>NUESTROS RECUERDOS</h2>
+            <div class="photo-grid">
+                <img class="grid-photo" src="imagenes/galeria1.jpg" alt="Foto 1" onclick="openModal('Recuerdo Especial 1', this.src, 'Aquí puedes escribir una historia bonita de este momento.')" onerror="this.src='https://via.placeholder.com/150'">
+                <img class="grid-photo" src="imagenes/galeria2.jpg" alt="Foto 2" onclick="openModal('Recuerdo Especial 2', this.src, 'Aquí puedes escribir otra linda memoria compartida.')" onerror="this.src='https://via.placeholder.com/150'">
+                <img class="grid-photo" src="imagenes/galeria3.jpg" alt="Foto 3" onclick="openModal('Recuerdo Especial 3', this.src, 'Las risas nunca faltan cuando estoy a tu lado.')" onerror="this.src='https://via.placeholder.com/150'">
+                <img class="grid-photo" src="imagenes/galeria4.jpg" alt="Foto 4" onclick="openModal('Recuerdo Especial 4', this.src, 'Cada día contigo es mi recuerdo favorito.')" onerror="this.src='https://via.placeholder.com/150'">
+            </div>
+            <button class="pixel-btn" onclick="goToScreen('screen-menu')">Volver al Menú</button>
+        </div>
+    </div>
+
+    <!-- 6. CONTADOR DE TIEMPO (LOGROS) -->
+    <div id="screen-contador" class="screen">
+        <div class="pixel-box counter-box">
+            <h2>❤️ JUNTOS DESDE ❤️</h2>
+            <div id="countdown-clock">
+                <span id="c-days">00 DÍAS</span>
+                <span id="c-hours">00 HORAS</span>
+                <span id="c-mins">00 MINUTOS</span>
+                <span id="c-secs">00 SEGUNDOS</span>
+            </div>
+            <button class="pixel-btn" onclick="goToScreen('screen-menu')">Volver al Menú</button>
+        </div>
+    </div>
+
+    <!-- 7. LÍNEA DE TIEMPO (CARTAS DE AMOR) -->
+    <div id="screen-timeline" class="screen">
+        <div class="pixel-box">
+            <h2>NUESTRA LÍNEA DE TIEMPO</h2>
+            <div class="timeline">
+                <div class="timeline-item"><strong>2024 (Dic)</strong> ── ❤️ El inicio de lo más hermoso. Nos convertimos en novios el 22/12/2024.</div>
+                <div class="timeline-item"><strong>2025</strong> ── 🌹 Un año entero lleno de primeras veces, citas y viajes juntos.</div>
+                <div class="timeline-item"><strong>2026</strong> ── 💕 Nuestro presente, amándonos más que el primer día.</div>
+            </div>
+            <button class="pixel-btn" onclick="goToScreen('screen-menu')">Volver al Menú</button>
+        </div>
+    </div>
+
+    <!-- 8. MINIJUEGO DE CORAZONES -->
+    <div id="screen-juego" class="screen">
+        <div class="pixel-box">
+            <h2>BUSCA EL CORAZÓN ESPECIAL</h2>
+            <p style="font-size: 11px; margin-bottom: 15px; color: var(--sand-yellow);">Uno de estos corazones esconde un mensaje galáctico...</p>
+            <div class="heart-minigame">
+                <span class="clickable-heart" onclick="alert('¡Intentalo de nuevo! Este es un corazón común.')">❤️</span>
+                <span class="clickable-heart" onclick="alert('¡Cerca! Pero no es el mágico.')">💙</span>
+                <span class="clickable-heart" onclick="alert('¡Ups! Sigue buscando, experimento.')">💚</span>
+                <span class="clickable-heart" onclick="alert('Casi, pero no.')">💛</span>
+                <span class="clickable-heart" onclick="triggerWinHeart()">💜</span> <!-- El correcto -->
+                <span class="clickable-heart" onclick="alert('Te amo, pero este no es.')">🩵</span>
+                <span class="clickable-heart" onclick="alert('¡Frío, frío!')">❤️</span>
+            </div>
+            <button class="pixel-btn" onclick="goToScreen('screen-menu')">Volver al Menú</button>
+        </div>
+    </div>
+
+    <!-- 9. NUESTRA PLAYLIST -->
+    <div id="screen-playlist" class="screen">
+        <div class="pixel-box">
+            <h2>🎵 NUESTRA PLAYLIST</h2>
+            <p style="font-size: 11px; margin-bottom: 15px; color: var(--sand-yellow);">Canciones que definen nuestra banda sonora:</p>
+            <div class="playlist-item" onclick="alert('Sonando Perfect en mi mente...')"><span>▶ Perfect</span> <span>Ed Sheeran</span></div>
+            <div class="playlist-item" onclick="alert('Guardando momentos en una fotografía...')"><span>▶ Photograph</span> <span>Ed Sheeran</span></div>
+            <div class="playlist-item" onclick="alert('¡A bailar se ha dicho!')"><span>▶ Nuestra canción</span> <span>Monsieur Periné</span></div>
+            <button class="pixel-btn" onclick="goToScreen('screen-menu')">Volver al Menú</button>
+        </div>
+    </div>
+
+    <!-- 10. NUESTRAS MISIONES -->
+    <div id="screen-misiones" class="screen">
+        <div class="pixel-box">
+            <h2>NUESTROS PRÓXIMOS NIVELES</h2>
+            <ul class="mission-list">
+                <li><input type="checkbox" checked disabled> Iniciar este hermoso noviazgo</li>
+                <li><input type="checkbox"> Viajar juntos a París ✈️</li>
+                <li><input type="checkbox"> Nuestra casa propia 🏠</li>
+                <li><input type="checkbox"> Tener una mascota juntos 🐾</li>
+                <li><input type="checkbox"> Casarnos 💍</li>
+            </ul>
+            <button class="pixel-btn" onclick="goToScreen('screen-menu')">Volver al Menú</button>
+        </div>
+    </div>
+
+    <!-- 11. PANTALLA FINAL -->
+    <div id="screen-final" class="screen">
+        <div class="pixel-box">
+            <h2 style="color: var(--sand-yellow);">❤️ GAME COMPLETED ❤️</h2>
+            <p style="margin: 25px 0; font-size: 16px; line-height: 1.4;">Gracias por ser mi compañera de vida y mi Ohana perfecta.</p>
+            <blockquote style="color: var(--hibiscus-pink); font-size: 14px; margin-bottom: 20px; font-style: italic;">
+                "Ohana significa familia, y familia significa que estaré contigo para siempre."
+            </blockquote>
+            <h2 style="font-size: 11px; color: var(--sand-yellow);">Eres mi aventura favorita para siempre ❤️</h2>
+            <button class="pixel-btn" onclick="goToScreen('screen-home')">[ VOLVER A INICIAR ]</button>
+        </div>
+    </div>
+
+
+    <!-- LÓGICA Y CONTROLES JAVASCRIPT -->
+    <script>
+        // CONFIGURACIÓN DE TU FECHA EXACTA (22 de Diciembre de 2024)
+        const fechaAniversario = new Date(2024, 11, 22, 0, 0, 0); 
+
+        // Barra de carga automatizada al iniciar
+        window.addEventListener('DOMContentLoaded', () => {
+            let progress = 0;
+            const bar = document.getElementById('progress-bar');
+            const text = document.getElementById('progress-text');
+            
+            const interval = setInterval(() => {
+                progress += Math.floor(Math.random() * 8) + 2;
+                if (progress >= 100) {
+                    progress = 100;
+                    clearInterval(interval);
+                    setTimeout(() => {
+                        goToScreen('screen-home');
+                        // Intenta arrancar la música
+                        document.getElementById('bg-music').play().catch(() => {
+                            console.log("Audio esperando interacción.");
+                        });
+                    }, 600);
+                }
+                bar.style.width = progress + '%';
+                text.innerText = progress + '%';
+            }, 80);
+
+            setInterval(actualizarContador, 1000);
+        });
+
+        // Transición de pantallas
+        function goToScreen(screenId) {
+            const screens = document.querySelectorAll('.screen');
+            screens.forEach(s => s.classList.remove('active'));
+            
+            const target = document.getElementById(screenId);
+            if(target) target.classList.add('active');
+
+            const music = document.getElementById('bg-music');
+            if (music && music.paused) {
+                music.play().catch(()=>{});
+            }
+        }
+
+        // Sistema para abrir ventanas emergentes (Modales)
+        function openModal(title, imgSrc, description) {
+            document.getElementById('modal-title').innerText = title;
+            document.getElementById('modal-img').src = imgSrc;
+            document.getElementById('modal-desc').innerText = description;
+            document.getElementById('map-modal').style.display = 'flex';
+        }
+
+        function closeModal() {
+            document.getElementById('map-modal').style.display = 'none';
+        }
+
+        // Algoritmo matemático para el tiempo exacto juntos
+        function actualizarContador() {
+            const ahora = new Date();
+            const diferencia = ahora - fechaAniversario;
+
+            if (diferencia < 0) return;
+
+            const dias = Math.floor(diferencia / (1000 * 60 * 60 * 24));
+            const horas = Math.floor((diferencia / (1000 * 60 * 60)) % 24);
+            const mins = Math.floor((diferencia / (1000 * 60)) % 60);
+            const secs = Math.floor((diferencia / 1000) % 60);
+
+            document.getElementById('c-days').innerText = dias + " DÍAS";
+            document.getElementById('c-hours').innerText = horas + " HORAS";
+            document.getElementById('c-mins').innerText = mins + " MINUTOS";
+            document.getElementById('c-secs').innerText = secs + " SEGUNDOS";
+        }
+
+        // Alerta al ganar el minijuego
+        function triggerWinHeart() {
+            alert('¡ENCONTRASTE EL CORAZÓN MAGNÉTICO DE STITCH! 💜\n\nMensaje Desbloqueado: "Ohana significa familia. Y familia significa que nunca, pero nunca, nos dejaremos solos. ¡Te amo con todo mi corazón de experimento!"');
+        }
+    </script>
+</body>
+</html>
